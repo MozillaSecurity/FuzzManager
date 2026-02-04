@@ -31,7 +31,7 @@ repos:
         stages: [ pre-commit ]
       - id: mypy
         name: mypy
-        entry: tox -e mypy --
+        entry: uv run --locked mypy
         language: system
         require_serial: true
         files: ^(Collector|FTB|Reporter)/
