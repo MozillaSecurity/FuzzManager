@@ -67,9 +67,15 @@ FuzzManager server instance or use FTB locally.
 The server part of FuzzManager is a Django application. Please note that it
 requires the full repository to be checked out, not just the server directory.
 
-Dependency constraints are listed in [requirements.txt](requirements.txt). You can ask pip to respect these constraints by installing FuzzManager using:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+sync the server dependencies from `uv.lock` using Python 3.11.
 
-```pip install -c requirements.txt '.[server]'```
+```console
+uv sync --locked --python 3.11 --no-dev --extra server --extra ec2spotmanager --extra taskmanager
+```
+
+The TaskManager extra uses a Git dependency from MozillaSecurity/orion.
+Use the uv project commands from this checkout to install that extra.
 
 A [Redis](https://redis.io/) server is also required for EC2SpotManager and API rate limiting, and can be installed on a Debian-based Linux with:
 
@@ -84,7 +90,7 @@ Afterward, you should run the following commands
 
 ```
 $ cd server
-$ python manage.py migrate
+$ uv run --no-sync python manage.py migrate
 $ cd frontend
 $ npm install
 $ npm run build
@@ -93,11 +99,11 @@ $ cd ..
 
 Create the fuzzmanager user.
 ```
-$ python manage.py create_user --username fuzzmanager --email fuzzmanager@internal.com
+$ uv run --no-sync python manage.py create_user --username fuzzmanager --email fuzzmanager@internal.com
 ```
 Get fuzzmanager authorization token
 ```
-$ python manage.py get_auth_token fuzzmanager
+$ uv run --no-sync python manage.py get_auth_token fuzzmanager
 4a253efa90f514bd89ae9a86d1dc264aa3133945
 ```
 
@@ -121,7 +127,7 @@ See [DATA_UPLOAD_MAX_MEMORY_SIZE](https://docs.djangoproject.com/en/4.1/ref/sett
 
 For local testing, you can use the builtin debug webserver:
 
-`python manage.py runserver`
+`uv run --no-sync python manage.py runserver`
 
 For a production setup, see the docker-compose.yml for an example of the processes required.
 
@@ -129,7 +135,7 @@ For a production setup, see the docker-compose.yml for an example of the process
 
 Use the following command to get an authentication token for a Django user:
 
-`python manage.py get_auth_token username`
+`uv run --no-sync python manage.py get_auth_token username`
 
 ### Run server with Docker
 
@@ -251,3 +257,27 @@ If your crashes can be reproduced on the command line by just running a command 
 ## Web Interface Usage and Workflow
 
 TBD
+
+## Development
+
+Install the development tools and pre-commit hooks.
+
+```console
+uv sync --locked
+uv run --locked pre-commit install
+```
+
+Run the full Python test suite, including the Django server tests, on Python
+3.10 or 3.11.
+
+```console
+uv run --locked --python 3.11 --no-dev --group test --extra server --extra ec2spotmanager --extra taskmanager pytest
+```
+
+Run the client tests on Python 3.12 through 3.14.
+
+```console
+uv run --locked --python 3.14 --no-dev --group test pytest
+```
+
+Use `uv lock --upgrade` to refresh the locked dependencies.
