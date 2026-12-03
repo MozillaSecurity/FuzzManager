@@ -27,7 +27,7 @@ import requests.exceptions
 from FTB.ConfigurationFiles import ConfigurationFiles
 
 try:
-    import sentry_fuzzing_config
+    import mozsec_sentry
 
     HAVE_SENTRY = True
 except ImportError:
@@ -150,7 +150,7 @@ def requests_retry(
 
 def sentry_init() -> None:
     if HAVE_SENTRY:
-        sentry_fuzzing_config.init()
+        mozsec_sentry.init()
 
 
 class Reporter(ABC):  # noqa: B024

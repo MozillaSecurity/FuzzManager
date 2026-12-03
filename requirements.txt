@@ -180,6 +180,8 @@ more-itertools==10.8.0
     #   jaraco-functools
 mozilla-django-oidc==4.0.1
     # via FuzzManager (setup.py)
+mozsec-sentry==1.0.0
+    # via FuzzManager (setup.py)
 msrest==0.7.1
     # via msrestazure
 msrestazure==0.4.34
@@ -210,7 +212,7 @@ propcache==0.4.1
     #   aiohttp
     #   yarl
 psutil==7.2.1
-    # via sentry-fuzzing-config
+    # via mozsec-sentry
 pycparser==2.23
     # via cffi
 pycryptodome==3.7.3
@@ -273,10 +275,8 @@ s3transfer==0.16.0
     # via boto3
 secretstorage==3.5.0
     # via keyring
-sentry-fuzzing-config @ git+https://github.com/MozillaSecurity/sentry
-    # via FuzzManager (setup.py)
 sentry-sdk==2.49.0
-    # via sentry-fuzzing-config
+    # via mozsec-sentry
 six==1.17.0
     # via
     #   mohawk
