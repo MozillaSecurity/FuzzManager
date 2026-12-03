@@ -731,6 +731,7 @@ class ASanCrashInfo(CrashInfo):
                 |not\sowned:             # Used when calling __asan_get_allocated_size()
                                          #   on a pointer that isn't owned
                 |\w+-param-overlap:      # Bad memcpy/strcpy/strcat... etc
+                |new-delete-type-mismatch\son\s  # Wrong type passed to delete
                 |requested\sallocation\ssize\s0x[0-9a-f]+\s
                 |soft\srss\slimit\sexhausted
                 |hard\srss\slimit\sexhausted)

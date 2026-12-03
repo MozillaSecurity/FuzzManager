@@ -1,0 +1,13 @@
+==1234==ERROR: AddressSanitizer: new-delete-type-mismatch on 0x602000000010 in thread T1 (Worker):
+  object passed to delete has wrong type:
+  size of the allocated type:   19 bytes;
+  size of the deallocated type: 8 bytes.
+    #0 0x4a1b2c in operator delete(void*, unsigned long) asan_new_delete.cpp:1:1
+    #1 0x4c3d4e in Foo::run() foo.cpp:10:5
+    #2 0x4c5f60 in main main.cpp:20:3
+
+0x602000000010 is located 0 bytes inside of 19-byte region [0x602000000010,0x602000000023)
+allocated by thread T1 (Worker) here:
+    #0 0x4a1a1a in operator new(unsigned long) asan_new_delete.cpp:2:2
+    #1 0x4c3c3c in Foo::run() foo.cpp:8:5
+    #2 0x4c5f60 in main main.cpp:20:3
