@@ -192,6 +192,27 @@ def test_ASanParserTestInvalidFree():
     )
 
 
+def test_ASanParserTestNewDeleteTypeMismatch():
+    config = ProgramConfiguration("test", "x86-64", "linux")
+
+    crashInfo = ASanCrashInfo(
+        [],
+        (FIXTURE_PATH / "trace_asan_new_delete_type_mismatch.txt")
+        .read_text()
+        .splitlines(),
+        config,
+    )
+    assert crashInfo.crashAddress == 0x602000000010
+    assert crashInfo.backtrace == [
+        "operator delete",
+        "Foo::run",
+        "main",
+        "operator new",
+        "Foo::run",
+        "main",
+    ]
+
+
 def test_ASanParserTestOOM():
     config = ProgramConfiguration("test", "x86-64", "linux")
 
