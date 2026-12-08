@@ -107,4 +107,13 @@ known-first-party = [
     "taskmanager",
 ]
 
+[tool.semantic_release]
+allow_zero_version = true
+build_command = """
+    export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FUZZMANAGER="$NEW_VERSION"
+    uvx --from build pyproject-build &&
+    bash .github/scripts/repack.sh &&
+    uvx twine check dist/*
+"""
+
 [tool.setuptools_scm]
