@@ -48,6 +48,43 @@ def test_collector_help(capsys):
     assert err.startswith("usage: ")
 
 
+@pytest.mark.parametrize(
+    ("explicit_pool", "lookup_fails", "expected_pool"),
+    [
+        (None, False, "linux-pool7"),
+        ("custom", False, "custom"),
+        (None, True, None),
+    ],
+)
+def test_collector_submit_taskcluster_pool(
+    monkeypatch, explicit_pool, lookup_fails, expected_pool
+):
+    monkeypatch.setenv("TASK_ID", "example-task")
+    monkeypatch.setenv("TASKCLUSTER_ROOT_URL", "https://taskcluster.example")
+    monkeypatch.delenv("TASKCLUSTER_PROXY_URL", raising=False)
+    collector = Collector(serverHost="localhost", serverAuthToken="test", tool="test")
+    config = ProgramConfiguration("test", "x86-64", "linux")
+    config.addMetadata({"existing": "value"})
+    crash = CrashInfo.fromRawCrashData([], [], config)
+    metadata = {"pool": explicit_pool} if explicit_pool else None
+
+    with (
+        patch("Collector.Collector.requests.get") as get,
+        patch.object(collector, "post") as post,
+    ):
+        get.return_value.json.return_value = {"status": {"workerType": "linux-pool7"}}
+        if lookup_fails:
+            get.side_effect = requests.Timeout
+        collector.submit(crash, metaData=metadata)
+
+    assert get.call_count == (0 if explicit_pool else 1)
+    post.assert_called_once()
+    expected_metadata = {"existing": "value"}
+    if expected_pool is not None:
+        expected_metadata["pool"] = expected_pool
+    assert json.loads(post.call_args.args[1]["metadata"]) == expected_metadata
+
+
 @patch("os.path.expanduser")
 @patch("time.sleep", new=Mock())
 def test_collector_submit(mock_expanduser, live_server, tmp_path, fm_user):

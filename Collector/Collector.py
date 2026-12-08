@@ -26,7 +26,10 @@ import sys
 from collections.abc import Iterator, Mapping
 from tempfile import mkstemp
 from typing import Any
+from urllib.parse import quote
 from zipfile import ZipFile
+
+import requests
 
 from FTB.ProgramConfiguration import ProgramConfiguration
 from FTB.Running.AutoRunner import AutoRunner
@@ -168,15 +171,16 @@ class Collector(Reporter):
         data["client"] = self.clientId
         data["tool"] = self.tool
 
-        if crashInfo.configuration.metadata or metaData:
-            aggrMetaData: dict[str, Any] = {}
+        aggrMetaData: dict[str, Any] = dict(crashInfo.configuration.metadata or {})
+        if metaData:
+            aggrMetaData.update(metaData)
 
-            if crashInfo.configuration.metadata:
-                aggrMetaData.update(crashInfo.configuration.metadata)
+        if "pool" not in aggrMetaData:
+            pool = self._taskcluster_pool()
+            if pool:
+                aggrMetaData["pool"] = pool
 
-            if metaData:
-                aggrMetaData.update(metaData)
-
+        if aggrMetaData:
             data["metadata"] = json.dumps(aggrMetaData)
 
         if crashInfo.configuration.env:
@@ -186,6 +190,26 @@ class Collector(Reporter):
             data["args"] = json.dumps(crashInfo.configuration.args)
 
         return self.post(url, data).json()
+
+    @staticmethod
+    def _taskcluster_pool() -> str | None:
+        task_id = os.environ.get("TASK_ID")
+        root_url = os.environ.get("TASKCLUSTER_ROOT_URL")
+        if not task_id or not root_url:
+            return None
+
+        # Taskcluster status supplies the same worker type TaskManager uses.
+        root_url = (os.environ.get("TASKCLUSTER_PROXY_URL") or root_url).rstrip("/")
+        url = f"{root_url}/api/queue/v1/task/{quote(task_id, safe='')}/status"
+        try:
+            response = requests.get(url, timeout=5)
+            response.raise_for_status()
+            pool = response.json()["status"]["workerType"]
+        except (requests.RequestException, ValueError, KeyError, TypeError):
+            # Pool enrichment must not prevent submitting the crash.
+            return None
+
+        return pool if isinstance(pool, str) else None
 
     @signature_checks
     def search(self, crashInfo: CrashInfo) -> tuple[str | None, dict[str, Any] | None]:
