@@ -5,8 +5,6 @@ on:
     branches: [ main, master ]
   push:
     branches: [ main, master ]
-  release:
-    types: [ released ]
   workflow_dispatch:
 
 jobs:
@@ -202,22 +200,44 @@ jobs:
           name: python-package-distributions
           path: dist/
 
-  pypi:
-    name: Publish Python distribution to PyPI
-    if: github.event_name == 'release'
-    needs: python-build
+  release:
+    name: Release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [python-build, docker-build]
     runs-on: ubuntu-latest
     environment: pypi
+    concurrency:
+      group: semantic-release-master
     permissions:
+      contents: write
       id-token: write
+
     steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v6
+      - uses: actions/checkout@v6
         with:
-          name: python-package-distributions
-          path: dist/
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          master=$(git ls-remote --exit-code origin refs/heads/master)
+          if [[ "${master%%$'\t'*}" != "$(git rev-parse HEAD)" ]]; then
+            echo "Skipping release because master has advanced."
+            exit 0
+          fi
+          pipx run 'python-semantic-release==10.7.0' -v version --no-changelog --no-commit
 
       - name: Publish to PyPI
+        if: steps.release.outputs.released == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           verbose: true
