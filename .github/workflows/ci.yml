@@ -50,14 +50,19 @@ jobs:
         include:
           - python-version: "3.10"
             platform: ubuntu-latest
+            toxenv: py310
           - python-version: "3.11"
             platform: ubuntu-latest
+            toxenv: py311
           - python-version: "3.12"
             platform: ubuntu-latest
+            toxenv: py312
           - python-version: "3.13"
             platform: ubuntu-latest
+            toxenv: py313
           - python-version: "3.14"
             platform: ubuntu-latest
+            toxenv: py314
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -70,16 +75,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Run client and server tests
-        if: matrix.python-version == '3.10' || matrix.python-version == '3.11'
-        run: >-
-          uv run --locked --no-dev --group test
-          --extra server --extra ec2spotmanager --extra taskmanager
-          pytest --cov-report xml
-
-      - name: Run client tests
-        if: matrix.python-version != '3.10' && matrix.python-version != '3.11'
-        run: uv run --locked --no-dev --group test pytest --cov-report xml
+      - name: Run tests
+        env:
+          TOX_ENV_NAME: ${{ matrix.toxenv }}
+        run: uv run --locked tox -e "$TOX_ENV_NAME"
 
       - uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         with:

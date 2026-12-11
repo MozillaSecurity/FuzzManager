@@ -75,6 +75,8 @@ sentry = [
 dev = [
     "mypy==1.20.1",
     "pre-commit",
+    "tox>=4",
+    "tox-uv>=1.29",
     "types-requests",
 ]
 test = [
@@ -114,6 +116,7 @@ packages = [
 [tool.hatch.build.targets.sdist]
 exclude = [
     "/.github",
+    "/.tox",
     "/.venv",
     "/dist",
     "*.pyc",
@@ -135,6 +138,7 @@ exclude_lines = [
 omit = [
     "*/dist/*",
     "*/tests/*",
+    "*/.tox/*",
     "*/.venv/*",
 ]
 

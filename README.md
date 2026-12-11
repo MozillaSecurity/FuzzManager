@@ -267,17 +267,18 @@ uv sync --locked
 uv run --locked pre-commit install
 ```
 
-Run the full Python test suite, including the Django server tests, on Python
-3.10 or 3.11.
+Run the test matrix with tox. The Python 3.10 and 3.11 environments include
+the Django server tests. The Python 3.12 through 3.14 environments run the
+client tests.
 
 ```console
-uv run --locked --python 3.11 --no-dev --group test --extra server --extra ec2spotmanager --extra taskmanager pytest
+uv run --locked tox
 ```
 
-Run the client tests on Python 3.12 through 3.14.
+Use `-e` to select an environment.
 
 ```console
-uv run --locked --python 3.14 --no-dev --group test pytest
+uv run --locked tox -e py311
 ```
 
 Use `uv lock --upgrade` to refresh the locked dependencies.
