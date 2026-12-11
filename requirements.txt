@@ -59,7 +59,7 @@ botocore==1.42.29
     #   s3transfer
 celery==5.3.6
     # via FuzzManager (setup.py)
-certifi==2026.1.4
+certifi==2026.10.18
     # via
     #   msrest
     #   requests
