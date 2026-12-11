@@ -31,17 +31,13 @@ jobs:
         working-directory: server/frontend
         run: npm install
 
-      - name: Install pre-commit
-        run: pipx install pre-commit
-
-      - name: Install tox
-        run: pipx install tox
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
 
       - name: Run linters
         env:
           # The dedicated zizmor workflow reports findings to GitHub code scanning.
           SKIP: zizmor
-        run: pre-commit run -a
+        run: uv run --locked pre-commit run -a
 
   test:
     name: Python ${{ matrix.python-version }} (${{ matrix.platform }})
@@ -73,14 +69,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Run tests
-        run: uvx tox -e ${{ matrix.toxenv }}
+        env:
+          TOX_ENV_NAME: ${{ matrix.toxenv }}
+        run: uv run --locked tox -e "$TOX_ENV_NAME"
 
       - uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         with:
@@ -129,14 +127,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        with:
+          enable-cache: false
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Write SCM version
         id: scm_version
         run: |
-          pipx install setuptools_scm
-          echo "scm_version=$(setuptools-scm)" >> "$GITHUB_OUTPUT"
+          scm_version=$(uvx --with hatch-vcs hatch version)
+          echo "scm_version=$scm_version" >> "$GITHUB_OUTPUT"
 
       - name: Build and export
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
@@ -144,7 +146,7 @@ jobs:
           tags: mozillasecurity/fuzzmanager:latest
           outputs: type=docker,dest=${{ runner.temp }}/fuzzmanager.tar
           build-args: |
-            SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FuzzManager=${{ steps.scm_version.outputs.scm_version }}
+            SETUPTOOLS_SCM_PRETEND_VERSION=${{ steps.scm_version.outputs.scm_version }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
@@ -194,20 +196,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
       - name: Build Python distributions
-        run: uvx --from build pyproject-build
-
-      - name: Repack Python distributions
-        run: bash .github/scripts/repack.sh
+        run: uv build --no-sources
 
       - name: Check Python distributions
-        run: uvx twine check dist/*
+        run: uvx twine check --strict dist/*
 
       - name: Store build artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
@@ -233,7 +232,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
         with:
           enable-cache: false
 
@@ -252,7 +251,7 @@ jobs:
             echo "Skipping release because master has advanced."
             exit 0
           fi
-          pipx run 'python-semantic-release==10.7.0' -v version --no-changelog --no-commit
+          uvx --from 'python-semantic-release==10.7.0' semantic-release -v version --no-changelog --no-commit
 
       - name: Publish to PyPI
         if: steps.release.outputs.released == 'true'
