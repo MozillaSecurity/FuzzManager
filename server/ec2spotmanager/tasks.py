@@ -314,7 +314,7 @@ def _update_provider_status(provider, type_, message):
             is_critical,
         )
         if sys.exc_info()[0] is not None:
-            logger.exception("ProviderStatusEntry backtrace:")
+            logger.exception("ProviderStatusEntry backtrace:")  # ruff: ignore[LOG004]
     else:
         logger.warning("Ignoring provider error: already exists.")
 
@@ -347,7 +347,7 @@ def _update_pool_status(pool, type_, message):
             is_critical,
         )
         if sys.exc_info()[0] is not None:
-            logger.exception("PoolStatusEntry backtrace:")
+            logger.exception("PoolStatusEntry backtrace:")  # ruff: ignore[LOG004]
     else:
         logger.warning("Ignoring pool error: already exists.")
 
