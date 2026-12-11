@@ -3,7 +3,6 @@ import datetime
 from django.conf import settings
 from django.db.models import Q
 from django.urls import reverse
-from django.utils import timezone
 from rest_framework import serializers
 
 from .models import Pool, Task
@@ -36,7 +35,7 @@ class PoolSerializer(serializers.ModelSerializer):
             # Get the run time for the last cycle period and check that it's expected.
             # New pools will show up as "partial" until a cycle_time has elapsed.
             duty_cycle = ret["max_run_time"] / ret["cycle_time"]
-            now = datetime.datetime.now(timezone.utc)
+            now = datetime.datetime.now(datetime.timezone.utc)
             last_cycle_start = now - instance.cycle_time
             run_time = 0
             # We could exclude tasks that are not "success" or "running", but if errors

@@ -34,7 +34,7 @@ def test_ec2spotmanager_logout(client):
     client.login(username="test", password="test")
     index = reverse("ec2spotmanager:pools")
     assert client.get(index).status_code == requests.codes["ok"]
-    response = client.get(reverse("logout"))
+    response = client.post(reverse("logout"))
     LOG.debug(response)
     response = client.get(index)
     assert response.status_code == requests.codes["found"]

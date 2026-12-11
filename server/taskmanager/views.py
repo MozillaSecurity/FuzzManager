@@ -3,7 +3,6 @@ import logging
 import re
 
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
@@ -120,7 +119,7 @@ class TaskViewSet(
         if match is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
 
-        now = datetime.datetime.now(timezone.utc)
+        now = datetime.datetime.now(datetime.timezone.utc)
         task, _created = Task.objects.get_or_create(
             task_id=match.group(1),
             run_id=int(match.group(2)),
