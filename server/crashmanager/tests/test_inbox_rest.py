@@ -251,7 +251,6 @@ def test_rest_notifications_mark_as_read(api_client, user, cm):
         notify.send(
             bucket,
             recipient=user,
-            actor=bucket,
             verb="bucket_hit",
             target=entry,
             level="info",
@@ -294,7 +293,6 @@ def test_rest_notifications_mark_all_as_read(api_client, user, cm):
         notify.send(
             bucket,
             recipient=user,
-            actor=bucket,
             verb="bucket_hit",
             target=entry,
             level="info",

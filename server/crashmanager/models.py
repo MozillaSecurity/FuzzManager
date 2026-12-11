@@ -893,7 +893,6 @@ def CrashEntry_save(sender, instance, created, **kwargs):
             notify.send(
                 instance.bucket,
                 recipient=instance.bucket.watchers,
-                actor=instance.bucket,
                 verb="bucket_hit",
                 target=instance,
                 level="info",

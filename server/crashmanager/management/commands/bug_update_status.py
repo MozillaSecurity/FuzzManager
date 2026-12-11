@@ -101,7 +101,6 @@ class Command(BaseCommand):
                         notify.send(
                             bug,
                             recipient=recipient,
-                            actor=bug,
                             verb="inaccessible_bug",
                             target=bug,
                             level="info",

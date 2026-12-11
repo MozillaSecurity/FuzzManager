@@ -39,11 +39,11 @@ dependencies = [
 server = [
     "celery~=5.3.5",
     "crispy-bootstrap3",
-    "django~=5.1.15",
+    "django~=5.2.20",
     "django-crispy-forms~=2.1",
     "django-enumfields~=2.1.1",
-    "django-notifications-community>=1.9,<1.12",
-    "djangorestframework~=3.16.1",
+    "django-notifications-community~=1.12.3",
+    "djangorestframework~=3.18.3",
     "redis[hiredis]",
     "whitenoise~=6.9",
 ]
