@@ -192,7 +192,7 @@ multidict==6.7.0
     #   yarl
 mysqlclient==2.2.7
     # via FuzzManager (setup.py)
-oauthlib==3.3.1
+oauthlib==4.0.1
     # via requests-oauthlib
 packaging==25.0
     # via
