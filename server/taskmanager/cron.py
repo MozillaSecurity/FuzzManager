@@ -1,10 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from logging import getLogger
 
 from celeryconf import app
 from django.conf import settings
 from django.db.models import Max
-from django.utils import timezone
 
 LOG = getLogger("taskmanager.cron")
 

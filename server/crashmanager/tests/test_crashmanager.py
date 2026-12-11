@@ -40,8 +40,12 @@ def test_crashmanager_logout(client):
     assert (
         client.get(reverse("crashmanager:crashes")).status_code == requests.codes["ok"]
     )
-    response = client.get(reverse("logout"))
-    LOG.debug(response)
+    logout = reverse("logout")
+    assert client.get(logout).status_code == requests.codes["method_not_allowed"]
+    next_url = reverse("crashmanager:crashes") + "?page=2"
+    response = client.post(logout, {"next": next_url})
+    assert response.status_code == requests.codes["found"]
+    assert response.url == next_url
     response = client.get("/")
     LOG.debug(response)
     assert response.status_code == requests.codes["found"]

@@ -39,10 +39,10 @@ dependencies = [
 server = [
     "celery~=5.3.5",
     "crispy-bootstrap3",
-    "django~=4.2.30",
+    "django~=5.0.14",
     "django-crispy-forms~=2.1",
     "django-enumfields~=2.1.1",
-    "django-notifications-hq~=1.8.3",
+    "django-notifications-community>=1.9,<1.12",
     "djangorestframework~=3.15.1",
     "redis[hiredis]",
     "whitenoise~=6.9",
@@ -63,7 +63,7 @@ taskmanager = [
 docker = [
     "gunicorn~=23.0.0",
     "mercurial",
-    "mozilla-django-oidc~=4.0.1",
+    "mozilla-django-oidc~=5.0.1",
     "mysqlclient~=2.2.4",
 ]
 

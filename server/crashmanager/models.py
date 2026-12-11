@@ -246,7 +246,7 @@ class Bucket(models.Model):
         signature = self.getSignature()
         need_test = signature.matchRequiresTest()
         entries = CrashEntry.objects.filter(
-            models.Q(bucket=None) | models.Q(bucket=self)
+            models.Q(bucket=None) | models.Q(bucket_id=self.pk)
         )
         entries = entries.select_related(
             "product", "platform", "os"
