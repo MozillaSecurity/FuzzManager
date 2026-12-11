@@ -1666,7 +1666,10 @@ class MinidumpCrashInfo(CrashInfo):
                         )
             elif traceLine.startswith("Crash|"):
                 components = traceLine.split("|")
-                crashThread = int(components[3])
+                # The crashing thread is not always numeric (e.g. "None" when the
+                # minidump has no crashing thread), only use it when it is.
+                if len(components) > 3 and components[3].isdigit():
+                    crashThread = int(components[3])
                 self.crashAddress = int(components[2], 16)
 
 

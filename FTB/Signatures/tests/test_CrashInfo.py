@@ -954,6 +954,22 @@ def test_MinidumpSelectorTest():
     assert crashInfo.crashAddress == 0x3E800006ACB
 
 
+@pytest.mark.parametrize("thread", ["None", "?", ""])
+def test_MinidumpParserInvalidCrashThread(thread):
+    """test minidump output with a non-numeric or missing crashing thread"""
+    config = ProgramConfiguration("test", "x86-64", "linux")
+    crashData = [
+        "OS|Linux|0.0.0 Linux ... x86_64",
+        "CPU|amd64|family 6 model 63 stepping 2|8",
+        f"Crash|SIGSEGV|0x10|{thread}",
+        f"{thread}|0|libxul.so|nsFoo::Bar|hg:foo.cpp:abc|42|0x0",
+    ]
+    crashInfo = CrashInfo.fromRawCrashData([], [], config, crashData)
+    assert isinstance(crashInfo, MinidumpCrashInfo)
+    assert crashInfo.crashAddress == 0x10
+    assert not crashInfo.backtrace
+
+
 def test_MinidumpFromMacOSTest():
     config = ProgramConfiguration("test", "x86-64", "macosx")
 
