@@ -186,7 +186,7 @@ msrest==0.7.1
     # via msrestazure
 msrestazure==0.4.34
     # via azure-mgmt-resource
-multidict==6.7.0
+multidict==6.9.1
     # via
     #   aiohttp
     #   yarl
