@@ -22,7 +22,7 @@
         "mime": "^4.0.6",
         "prismjs": "^1.30.0",
         "sweetalert": "^2.1.2",
-        "vue": "^3.4.21",
+        "vue": "^3.5.47",
         "vue-3-slider-component": "^1.0.1",
         "vue-loading-overlay": "^6.0.3",
         "vue-multiselect": "^3.1.0",
