@@ -1097,7 +1097,7 @@ wheels = [
 [[package]]
 name = "fuzzing-decision"
 version = "0.0.0"
-source = { git = "https://github.com/MozillaSecurity/orion?subdirectory=services%2Ffuzzing-decision#163b28f47d93a9f374b70bfc5c0615302d0ec2a6" }
+source = { git = "https://github.com/MozillaSecurity/orion?subdirectory=services%2Ffuzzing-decision#bcd74bea0baf9e328b0bf02d2c640056007c1e73" }
 dependencies = [
     { name = "jsonschema" },
     { name = "python-dateutil" },
