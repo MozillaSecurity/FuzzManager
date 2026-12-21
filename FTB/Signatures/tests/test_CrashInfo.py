@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from FTB import AssertionHelper
 from FTB.ProgramConfiguration import ProgramConfiguration
 from FTB.Signatures import RegisterHelper
 from FTB.Signatures.CrashInfo import (
@@ -3080,3 +3081,20 @@ def test_unicode_escape():
         return """ü\ufffdシ\u008dAن"""
 
     assert testfunc() == r"""ü\u{fffd}シ\u{8d}Aن"""
+
+
+def test_asan_logcat_filter():
+    config = ProgramConfiguration("test", "arm", "android")
+    command = (
+        "adbd service requested 'shell,v2,TERM=screen:export ANDROID_LOG_TAGS=''; "
+        "exec logcat '-d' '-e' 'ERROR: AddressSanitizer''"
+    )
+    assert AssertionHelper.getAuxiliaryAbortMessage([command]) is None
+    assert isinstance(CrashInfo.fromRawCrashData([], [command], config), NoCrashInfo)
+
+    report = (FIXTURE_PATH / "trace_asan_heap_crash.txt").read_text().splitlines()
+    expected = ASanCrashInfo([], report, config).createShortSignature()
+    for stderr in ([command, *report], [*report, command]):
+        crash = CrashInfo.fromRawCrashData([], stderr, config)
+        assert isinstance(crash, ASanCrashInfo)
+        assert crash.createShortSignature() == expected
