@@ -299,8 +299,7 @@ class CrashInfo(metaclass=ABCMeta):  # noqa: B024
         # precedence
         weakResult = None
 
-        asanString = "ERROR: AddressSanitizer"
-        asanString2 = "Sanitizer: hard rss limit exhausted"
+        asanString = "Sanitizer: hard rss limit exhausted"
         gdbString = "received signal SIG"
         gdbCoreString = "Program terminated with signal "
         lsanString = "ERROR: LeakSanitizer:"
@@ -335,8 +334,8 @@ class CrashInfo(metaclass=ABCMeta):  # noqa: B024
                 result = UBSanCrashInfo(stdout, stderr, configuration, auxCrashData)
                 break
             if (
-                asanString in line
-                or asanString2 in line
+                AssertionHelper.RE_ASAN_ERROR.search(line)
+                or asanString in line
                 or ubsanString2 in line
                 or tsanString2 in line
             ):

@@ -16,6 +16,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import re
 
+RE_ASAN_ERROR = re.compile(r"ERROR: AddressSanitizer(?::| failed to allocate\b)")
 RE_ASSERTION = re.compile(r"^ASSERTION \d+: \(.+\)")
 RE_MOZ_CRASH = re.compile(r"Hit MOZ_CRASH\([^\)]")
 RE_MOZ_CRASH_END = re.compile(r".*\) at .+?:\d+$")
@@ -152,7 +153,7 @@ def getAuxiliaryAbortMessage(output: list[str]) -> str | list[str] | None:
         # Remove any PID output at the beginning of the line
         line = re.sub("^\\[\\d+\\]\\s+", "", line, count=1)
 
-        if "ERROR: AddressSanitizer" in line:
+        if RE_ASAN_ERROR.search(line):
             if "failed to allocate" in line:
                 lastLine = line.split(": ", 1)[-1].strip()
             elif re.search(r"(SEGV|access-violation) on unknown address", line) is None:
